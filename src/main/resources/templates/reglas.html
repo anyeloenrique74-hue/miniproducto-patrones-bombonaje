@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Reglas de tarifa')}"></head>
+<body>
+<!-- PATRÓN MVC – Vista de reglas de tarifa: muestra las reglas y el formulario; no valida ni calcula nada. -->
+<div class="layout">
+    <aside th:replace="~{fragmentos :: menu('reglas')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <h1>Reglas de tarifa</h1>
+            <p class="subtitulo">Recargos y descuentos por temporada o por día de la semana. Si varias reglas
+                aplican la misma noche, se usa la de mayor prioridad.</p>
+        </header>
+
+        <div class="aviso aviso-exito" th:if="${exito}" th:text="${exito}"></div>
+        <div class="aviso aviso-error" th:if="${error}" th:text="${error}"></div>
+
+        <section class="tarjeta">
+            <h2>Nueva regla <span class="patron">Factory</span></h2>
+            <form th:action="@{/reglas}" th:object="${formulario}" method="post">
+                <div class="campos">
+                    <label>Tipo de habitación
+                        <select th:field="*{tipoHabitacionId}">
+                            <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}">Simple</option>
+                        </select>
+                    </label>
+                    <label>Nombre
+                        <input type="text" th:field="*{nombre}" maxlength="60" placeholder="Ej. Semana Santa">
+                    </label>
+                    <label>Tipo de regla
+                        <select th:field="*{tipo}">
+                            <option th:each="tr : ${tiposRegla}" th:value="${tr}" th:text="${tr.etiqueta}">Temporada</option>
+                        </select>
+                    </label>
+                    <label>Fecha de inicio <input type="date" th:field="*{fechaInicio}"></label>
+                    <label>Fecha de fin <input type="date" th:field="*{fechaFin}"></label>
+                    <label>Día de la semana
+                        <select th:field="*{diaSemana}">
+                            <option value="">—</option>
+                            <option th:each="d : ${dias}" th:value="${d.key}" th:text="${d.value}">Viernes</option>
+                        </select>
+                    </label>
+                    <label>Ajuste
+                        <select th:field="*{tipoAjuste}">
+                            <option th:each="a : ${ajustes}" th:value="${a}" th:text="${a.etiqueta}">Recargo</option>
+                        </select>
+                    </label>
+                    <label>Porcentaje (%)
+                        <input type="number" th:field="*{porcentaje}" min="0.01" max="100" step="0.01">
+                    </label>
+                    <label>Prioridad
+                        <input type="number" th:field="*{prioridad}" min="0" step="1">
+                    </label>
+                </div>
+                <p class="ayuda">Una temporada usa las fechas de inicio y fin; una regla por día usa el día de la
+                    semana. La fábrica valida los datos y crea el criterio que corresponde al tipo elegido.</p>
+                <div class="acciones">
+                    <button class="boton" type="submit">Registrar regla</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Reglas registradas <span class="patron">Strategy</span></h2>
+            <table class="tabla">
+                <thead>
+                <tr><th>Habitación</th><th>Regla</th><th>Tipo</th><th>Cuándo aplica</th>
+                    <th class="numero">Ajuste</th><th class="numero">Prioridad</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reglas}">
+                    <td th:text="${r.tipoHabitacion.nombre}">Simple</td>
+                    <td><strong th:text="${r.nombre}">Viernes</strong></td>
+                    <td th:text="${r.tipo.etiqueta}">Día de la semana</td>
+                    <td th:text="${r.descripcionCriterio}">Cada viernes</td>
+                    <td class="numero" th:text="${r.ajusteTexto}">+10 %</td>
+                    <td class="numero" th:text="${r.prioridad}">1</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>
