@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Check-out y limpieza')}"></head>
+<body>
+<!-- PATRÓN MVC – Vista de check-out y limpieza: botones que llaman al controlador y paneles de los observadores. -->
+<div class="layout">
+    <aside th:replace="~{fragmentos :: menu('check-out')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <h1>Check-out y limpieza</h1>
+            <p class="subtitulo">Al registrar el check-out, la habitación pasa a limpieza y se publica un evento.
+                El aviso de limpieza y la bitácora lo reciben por su cuenta.</p>
+        </header>
+
+        <div class="aviso aviso-exito" th:if="${exito}" th:text="${exito}"></div>
+        <div class="aviso aviso-error" th:if="${error}" th:text="${error}"></div>
+
+        <div class="dos-columnas">
+            <section class="tarjeta">
+                <h2>Habitaciones ocupadas o en limpieza</h2>
+                <table class="tabla" th:unless="${habitaciones.isEmpty()}">
+                    <thead>
+                    <tr><th>Habitación</th><th>Tipo</th><th>Estado</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${habitaciones}">
+                        <td><strong th:text="${h.numero}">102</strong></td>
+                        <td th:text="${h.tipo.nombre}">Simple</td>
+                        <td><span class="insignia" th:classappend="'insignia-' + ${h.estado.color}"
+                                  th:text="${h.estado.etiqueta}">Ocupada</span></td>
+                        <td class="numero">
+                            <form class="en-linea" method="post" th:if="${h.estado.name() == 'OCUPADA'}"
+                                  th:action="@{/check-out/{numero}(numero=${h.numero})}">
+                                <button class="boton" type="submit">Registrar check-out</button>
+                            </form>
+                            <form class="en-linea" method="post" th:if="${h.estado.name() == 'EN_LIMPIEZA'}"
+                                  th:action="@{/check-out/{numero}/limpia(numero=${h.numero})}">
+                                <button class="boton boton-secundario" type="submit">Marcar como limpia</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${habitaciones.isEmpty()}">No hay habitaciones ocupadas ni en limpieza.</p>
+            </section>
+
+            <div>
+                <section class="tarjeta">
+                    <h2>Avisos para limpieza <span class="patron">Observador 1</span></h2>
+                    <ul class="lista-eventos" th:unless="${avisos.isEmpty()}">
+                        <li th:each="a : ${avisos}">
+                            <strong th:text="|Habitación ${a.numeroHabitacion}|">Habitación 102</strong>
+                            <small th:text="${#temporals.format(a.fechaHora, 'HH:mm:ss')}">10:30:00</small><br>
+                            <span th:text="${a.mensaje}">Check-out registrado</span>
+                        </li>
+                    </ul>
+                    <p class="vacio" th:if="${avisos.isEmpty()}">Aún no hay avisos.</p>
+                </section>
+                <section class="tarjeta">
+                    <h2>Bitácora de operaciones <span class="patron">Observador 2</span></h2>
+                    <ul class="lista-eventos" th:unless="${bitacora.isEmpty()}">
+                        <li th:each="linea : ${bitacora}" th:text="${linea}">10:30:00 · Check-out</li>
+                    </ul>
+                    <p class="vacio" th:if="${bitacora.isEmpty()}">Aún no hay registros.</p>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
