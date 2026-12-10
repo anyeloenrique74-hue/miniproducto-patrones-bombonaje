@@ -19,6 +19,24 @@
             </div>
         </section>
 
+        <section class="funciones">
+            <a class="tarjeta funcion" th:href="@{/reglas}">
+                <span class="patron">Factory · creacional</span><span class="patron">Strategy · comportamiento</span>
+                <h2>Reglas de tarifa</h2>
+                <p>La fábrica crea el criterio de cada regla y cada criterio decide en qué noches aplica el recargo o el descuento.</p>
+            </a>
+            <a class="tarjeta funcion" th:href="@{/disponibilidad}">
+                <span class="patron">Decorator · estructural</span>
+                <h2>Disponibilidad y precios</h2>
+                <p>Cotiza las habitaciones libres. El decorador reutiliza la cotización de las habitaciones del mismo tipo.</p>
+            </a>
+            <a class="tarjeta funcion" th:href="@{/check-out}">
+                <span class="patron">Observer · comportamiento</span>
+                <h2>Check-out y limpieza</h2>
+                <p>El check-out publica un evento; el aviso de limpieza y la bitácora lo reciben sin que el check-out los conozca.</p>
+            </a>
+        </section>
+
         <section class="tarjeta">
             <h2>Habitaciones</h2>
             <table class="tabla">
