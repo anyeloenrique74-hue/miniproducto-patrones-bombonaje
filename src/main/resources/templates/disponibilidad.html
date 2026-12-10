@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Disponibilidad y precios')}"></head>
+<body>
+<!-- PATRÓN MVC – Vista de disponibilidad: muestra el resultado que el controlador puso en el modelo. -->
+<div class="layout">
+    <aside th:replace="~{fragmentos :: menu('disponibilidad')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <h1>Disponibilidad y precios</h1>
+            <p class="subtitulo">Habitaciones libres y el precio de la estadía para las fechas elegidas.
+                La noche de la fecha de salida no se cobra.</p>
+        </header>
+
+        <section class="tarjeta">
+            <form class="filtros" th:action="@{/disponibilidad}" method="get">
+                <label>Entrada <input type="date" name="desde" th:value="${desde}"></label>
+                <label>Salida <input type="date" name="hasta" th:value="${hasta}"></label>
+                <button class="boton" type="submit">Consultar</button>
+            </form>
+        </section>
+
+        <div class="aviso aviso-error" th:if="${error}" th:text="${error}"></div>
+
+        <th:block th:if="${resultado}">
+            <div class="aviso aviso-info">
+                <span class="patron">Decorator</span>
+                <span th:text="|${resultado.habitaciones.size()} habitaciones libres: se calcularon ${resultado.cotizacionesCalculadas} cotizaciones y ${resultado.reutilizadas()} se reutilizaron de memoria.|">
+                    6 habitaciones libres</span>
+            </div>
+
+            <section class="tarjeta">
+                <table class="tabla">
+                    <thead>
+                    <tr><th>Habitación</th><th>Tipo</th><th class="numero">Noches</th><th class="numero">Subtotal</th>
+                        <th class="numero">IGV</th><th class="numero">Total</th><th>Precio por noche</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="fila : ${resultado.habitaciones}">
+                        <td><strong th:text="${fila.habitacion.numero}">101</strong>
+                            <div class="ayuda" th:if="${fila.habitacion.descripcion}" th:text="${fila.habitacion.descripcion}"></div></td>
+                        <td th:text="${fila.habitacion.tipo.nombre}">Simple</td>
+                        <td class="numero" th:text="${fila.cotizacion.noches.size()}">3</td>
+                        <td class="numero" th:text="|S/ ${#numbers.formatDecimal(fila.cotizacion.subtotal, 1, 'COMMA', 2, 'POINT')}|">S/ 0.00</td>
+                        <td class="numero" th:text="|S/ ${#numbers.formatDecimal(fila.cotizacion.impuesto, 1, 'COMMA', 2, 'POINT')}|">S/ 0.00</td>
+                        <td class="numero"><strong th:text="|S/ ${#numbers.formatDecimal(fila.cotizacion.total, 1, 'COMMA', 2, 'POINT')}|">S/ 0.00</strong></td>
+                        <td>
+                            <details>
+                                <summary>Ver noches</summary>
+                                <table class="tabla tabla-noches">
+                                    <tr th:each="noche : ${fila.cotizacion.noches}">
+                                        <td th:text="${#temporals.format(noche.fecha, 'EEEE dd/MM')}">viernes 18/12</td>
+                                        <td th:text="${noche.reglaAplicada} ?: 'Precio base'">Viernes</td>
+                                        <td class="numero" th:text="|S/ ${#numbers.formatDecimal(noche.precio, 1, 'COMMA', 2, 'POINT')}|">S/ 66.00</td>
+                                    </tr>
+                                </table>
+                            </details>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${resultado.habitaciones.isEmpty()}">No hay habitaciones libres en este momento.</p>
+            </section>
+        </th:block>
+    </main>
+</div>
+</body>
+</html>
