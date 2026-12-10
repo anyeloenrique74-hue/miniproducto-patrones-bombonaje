@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- PATRÓN MVC – Vista: partes comunes de todas las páginas (cabecera y menú lateral). -->
+<head th:fragment="cabecera(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Hospedaje Bombonaje'">Hospedaje Bombonaje</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<aside class="barra-lateral" th:fragment="menu(activo)">
+    <div class="marca">
+        <span class="marca-logo" aria-hidden="true">HB</span>
+        <div>
+            <strong>Hospedaje Bombonaje</strong>
+            <small>Miniproducto · Patrones</small>
+        </div>
+    </div>
+    <nav class="menu">
+        <a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'activo'">Inicio</a>
+        <a th:href="@{/reglas}" th:classappend="${activo == 'reglas'} ? 'activo'">
+            Reglas de tarifa <small>Factory · Strategy</small></a>
+        <a th:href="@{/disponibilidad}" th:classappend="${activo == 'disponibilidad'} ? 'activo'">
+            Disponibilidad y precios <small>Decorator</small></a>
+        <a th:href="@{/check-out}" th:classappend="${activo == 'check-out'} ? 'activo'">
+            Check-out y limpieza <small>Observer</small></a>
+    </nav>
+    <p class="pie-menu">Presentación con el patrón MVC: controladores Spring y vistas Thymeleaf.</p>
+</aside>
+</body>
+</html>

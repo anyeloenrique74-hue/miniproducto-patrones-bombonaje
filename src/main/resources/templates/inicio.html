@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Inicio')}"></head>
+<body>
+<!-- PATRÓN MVC – Vista de inicio: muestra el resumen y las habitaciones que el controlador puso en el modelo. -->
+<div class="layout">
+    <aside th:replace="~{fragmentos :: menu('inicio')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <h1>Estado de las habitaciones</h1>
+            <p class="subtitulo">Miniproducto del Tema 2: patrones de diseño aplicados al caso del Hospedaje Bombonaje.</p>
+        </header>
+
+        <section class="resumen">
+            <div class="tarjeta-dato" th:each="fila : ${resumen}">
+                <span class="dato-valor" th:text="${fila.value}">0</span>
+                <span class="insignia" th:classappend="'insignia-' + ${fila.key.color}"
+                      th:text="${fila.key.etiqueta}">Disponible</span>
+            </div>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Habitaciones</h2>
+            <table class="tabla">
+                <thead>
+                <tr><th>Número</th><th>Piso</th><th>Tipo</th><th>Descripción</th><th class="numero">Precio base</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${habitaciones}">
+                    <td><strong th:text="${h.numero}">101</strong></td>
+                    <td th:text="${h.piso}">1</td>
+                    <td th:text="${h.tipo.nombre}">Simple</td>
+                    <td th:text="${h.descripcion} ?: '—'">—</td>
+                    <td class="numero" th:text="|S/ ${#numbers.formatDecimal(h.tipo.precioBase, 1, 'COMMA', 2, 'POINT')}|">S/ 60.00</td>
+                    <td><span class="insignia" th:classappend="'insignia-' + ${h.estado.color}"
+                              th:text="${h.estado.etiqueta}">Disponible</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>
